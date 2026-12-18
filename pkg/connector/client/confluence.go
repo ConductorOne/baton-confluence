@@ -29,11 +29,16 @@ type RequestError struct {
 	Status int
 	URL    *url.URL
 	Body   string
+	Err    error
 }
 
 func (r *RequestError) Error() string {
 	return fmt.Sprintf("confluence-connector: request error. Status: %d, Url: %s, Body: %s", r.Status, r.URL, r.Body)
 }
+
+// Unwrap exposes the baton-sdk uhttp error, which carries a gRPC code mapped
+// from the HTTP status, so status.FromError on wrapped errors sees it.
+func (r *RequestError) Unwrap() error { return r.Err }
 
 type ConfluenceClient struct {
 	user    string

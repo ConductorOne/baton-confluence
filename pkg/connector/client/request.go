@@ -81,15 +81,16 @@ func (c *ConfluenceClient) makeRequest(
 	}
 
 	// If it's some other error, it is unrecoverable.
-	responseBody, err := io.ReadAll(response.Body)
-	if err != nil {
-		return nil, err
+	responseBody, readErr := io.ReadAll(response.Body)
+	if readErr != nil {
+		return nil, readErr
 	}
 
 	return nil, &RequestError{
 		URL:    url,
 		Status: response.StatusCode,
 		Body:   logBody(responseBody, 2048),
+		Err:    err,
 	}
 }
 
