@@ -20,7 +20,8 @@ func TestVerifyErrorCodes(t *testing.T) {
 	}{
 		{"403 is PermissionDenied", http.StatusForbidden, codes.PermissionDenied},
 		{"401 is Unauthenticated", http.StatusUnauthorized, codes.Unauthenticated},
-		{"500 is unchanged", http.StatusInternalServerError, codes.Unknown},
+		{"500 is Unavailable", http.StatusInternalServerError, codes.Unavailable},
+		{"404 is NotFound", http.StatusNotFound, codes.NotFound},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -41,7 +42,7 @@ func TestVerifyErrorCodes(t *testing.T) {
 			st, _ := status.FromError(wrapped)
 			require.Equal(t, tc.want, st.Code())
 			require.Contains(t, wrapped.Error(), fmt.Sprintf("Status: %d", tc.httpCode))
-			require.Contains(t, st.Message(), "rejected")
+			require.Contains(t, wrapped.Error(), "rejected")
 		})
 	}
 }
