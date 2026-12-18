@@ -35,6 +35,20 @@ func (r *RequestError) Error() string {
 	return fmt.Sprintf("confluence-connector: request error. Status: %d, Url: %s, Body: %s", r.Status, r.URL, r.Body)
 }
 
+// GRPCStatus maps auth failures to gRPC codes so callers (and status.FromError
+// on wrapped errors) see PermissionDenied/Unauthenticated instead of Unknown.
+// Other statuses keep the default Unknown code.
+func (r *RequestError) GRPCStatus() *status.Status {
+	switch r.Status {
+	case http.StatusForbidden:
+		return status.New(codes.PermissionDenied, r.Error())
+	case http.StatusUnauthorized:
+		return status.New(codes.Unauthenticated, r.Error())
+	default:
+		return status.New(codes.Unknown, r.Error())
+	}
+}
+
 type ConfluenceClient struct {
 	user    string
 	apiKey  string
